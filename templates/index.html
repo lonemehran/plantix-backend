@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apple Disease Detector — Kashmir AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 28px;
+            padding: 44px 36px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+        }
+
+        .icon {
+            font-size: 52px;
+            margin-bottom: 12px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            background: linear-gradient(135deg, #a8edea, #56d4a0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 8px;
+        }
+
+        .tagline {
+            font-size: 12px;
+            color: rgba(168, 237, 234, 0.6);
+            margin-bottom: 28px;
+            font-style: italic;
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(168, 237, 234, 0.35);
+            border-radius: 16px;
+            padding: 36px 20px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .upload-area:hover {
+            border-color: #a8edea;
+            background: rgba(168, 237, 234, 0.05);
+            transform: scale(1.01);
+        }
+
+        .upload-area p {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 10px;
+        }
+
+        .upload-area .browse {
+            color: #a8edea;
+            font-weight: 600;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        #file-name {
+            font-size: 12px;
+            color: #a8edea;
+            margin-top: 8px;
+            min-height: 18px;
+        }
+
+        .preview-img {
+            max-width: 100%;
+            max-height: 180px;
+            border-radius: 12px;
+            margin-top: 14px;
+            display: none;
+            border: 2px solid rgba(168, 237, 234, 0.2);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #a8edea, #56ab91);
+            color: #0f2027;
+            border: none;
+            padding: 14px 32px;
+            font-size: 15px;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            letter-spacing: 0.5px;
+            flex: 1;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(168, 237, 234, 0.35);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-clear {
+            background: rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 14px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 100px;
+        }
+
+        .btn-clear:hover {
+            background: rgba(255, 80, 80, 0.15);
+            border-color: rgba(255, 80, 80, 0.4);
+            color: #ff6b6b;
+            transform: translateY(-2px);
+        }
+
+        /* AI Processing Message */
+        .ai-message {
+            display: none;
+            margin-top: 20px;
+            padding: 16px;
+            background: rgba(168, 237, 234, 0.08);
+            border-radius: 12px;
+            border: 1px solid rgba(168, 237, 234, 0.15);
+        }
+
+        .ai-message .dots {
+            display: inline-block;
+        }
+
+        .ai-message .dots span {
+            animation: blink 1.4s infinite;
+            font-size: 20px;
+        }
+
+        .ai-message .dots span:nth-child(2) { animation-delay: 0.2s; }
+        .ai-message .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes blink {
+            0%, 80%, 100% { opacity: 0.2; }
+            40% { opacity: 1; }
+        }
+
+        .ai-message p {
+            font-size: 14px;
+            color: #a8edea;
+            margin-bottom: 4px;
+        }
+
+        .ai-message .ai-sub {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Result Box */
+        .result-box {
+            margin-top: 24px;
+            padding: 24px 20px;
+            border-radius: 16px;
+            display: none;
+            animation: slideUp 0.5s ease;
+            transition: all 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-box.healthy {
+            background: rgba(72, 199, 142, 0.12);
+            border: 1px solid rgba(72, 199, 142, 0.35);
+        }
+
+        .result-box.diseased {
+            background: rgba(255, 107, 107, 0.12);
+            border: 1px solid rgba(255, 107, 107, 0.35);
+        }
+
+        .result-box .result-header {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .result-box.healthy .result-header { color: #48c78e; }
+        .result-box.diseased .result-header { color: #ff6b6b; }
+
+        .result-box .disease-name {
+            font-size: 22px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+
+        .result-box .disease-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .result-box .confidence-text {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 12px;
+        }
+
+        /* Confidence Bar */
+        .confidence-bar-wrapper {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            height: 10px;
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+
+        .confidence-bar {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease;
+            width: 0%;
+        }
+
+        .confidence-bar.high { background: linear-gradient(90deg, #48c78e, #36d997); }
+        .confidence-bar.medium { background: linear-gradient(90deg, #ffdd57, #ffc107); }
+        .confidence-bar.low { background: linear-gradient(90deg, #ff6b6b, #ee5a24); }
+
+        .confidence-percent {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.4);
+            text-align: right;
+        }
+
+        /* Team Badge */
+        .team-badge {
+            display: inline-block;
+            padding: 4px 14px;
+            background: rgba(168, 237, 234, 0.1);
+            border: 1px solid rgba(168, 237, 234, 0.25);
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #a8edea;
+            margin-bottom: 16px;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 28px;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.25);
+        }
+
+        .footer .team-name {
+            color: #a8edea;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="team-badge">Team Arch</div>
+        <div class="icon">🍎</div>
+        <h1>Apple Disease Detector</h1>
+        <p class="subtitle">AI-Powered Leaf Disease Detection</p>
+        <p class="tagline">Helping Kashmir's farmers protect their orchards</p>
+
+        <form id="upload-form" enctype="multipart/form-data">
+            <div class="upload-area" id="upload-area">
+                <p>📷 Drag & drop your leaf image here<br>or <span class="browse">browse files</span></p>
+                <div id="file-name"></div>
+                <img id="preview" class="preview-img" alt="Preview">
+            </div>
+            <input type="file" id="file-input" name="file" accept="image/*">
+
+            <div class="btn-group">
+                <button type="submit" class="btn" id="predict-btn" disabled>🔍 Predict Disease</button>
+                <button type="button" class="btn-clear" id="clear-btn" onclick="clearResult()">🗑️ Clear</button>
+            </div>
+        </form>
+
+        <!-- AI Processing Message -->
+        <div class="ai-message" id="ai-message">
+            <p>🤖 AI is analyzing your leaf <span class="dots"><span>.</span><span>.</span><span>.</span></span></p>
+            <p class="ai-sub">Running disease detection model</p>
+        </div>
+
+        <!-- Result Box -->
+        <div class="result-box" id="result-box">
+            <div class="disease-icon" id="result-icon"></div>
+            <div class="result-header" id="result-header"></div>
+            <div class="disease-name" id="result-disease"></div>
+            <div class="confidence-text" id="result-confidence"></div>
+            <div class="confidence-bar-wrapper">
+                <div class="confidence-bar" id="confidence-bar"></div>
+            </div>
+            <div class="confidence-percent" id="confidence-percent"></div>
+        </div>
+
+        <div class="footer">Built by <span class="team-name">Team Arch</span> &mdash; Hackathon 2026</div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('upload-area');
+        const fileInput = document.getElementById('file-input');
+        const fileName = document.getElementById('file-name');
+        const preview = document.getElementById('preview');
+        const predictBtn = document.getElementById('predict-btn');
+        const form = document.getElementById('upload-form');
+        const aiMessage = document.getElementById('ai-message');
+        const resultBox = document.getElementById('result-box');
+
+        // Click to browse
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        // Drag & drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#a8edea';
+            uploadArea.style.background = 'rgba(168, 237, 234, 0.08)';
+        });
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = 'rgba(168, 237, 234, 0.35)';
+            uploadArea.style.background = 'transparent';
+        });
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'rgba(168, 237, 234, 0.35)';
+            uploadArea.style.background = 'transparent';
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        // File selected
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length) {
+                handleFile(fileInput.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            fileName.textContent = '📄 ' + file.name;
+            predictBtn.disabled = false;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Submit prediction
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!fileInput.files.length) return;
+
+            predictBtn.disabled = true;
+            aiMessage.style.display = 'block';
+            resultBox.style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            try {
+                const res = await fetch('/predict', { method: 'POST', body: formData });
+                const data = await res.json();
+
+                showResult(data.disease, data.confidence);
+            } catch (err) {
+                alert('❌ Error: ' + err.message);
+            } finally {
+                aiMessage.style.display = 'none';
+                predictBtn.disabled = false;
+            }
+        });
+
+        function showResult(disease, confidence) {
+            const isHealthy = disease.toLowerCase().includes('healthy');
+
+            // Set icon
+            document.getElementById('result-icon').textContent = isHealthy ? '✅' : '⚠️';
+
+            // Set header
+            const header = document.getElementById('result-header');
+            header.textContent = isHealthy ? '🌿 Healthy Leaf' : '🩺 Disease Detected';
+
+            // Set disease name
+            document.getElementById('result-disease').textContent = disease;
+
+            // Set confidence text
+            document.getElementById('result-confidence').textContent = `Confidence: ${confidence}%`;
+
+            // Color-coded result box
+            resultBox.className = 'result-box ' + (isHealthy ? 'healthy' : 'diseased');
+
+            // Confidence bar
+            const bar = document.getElementById('confidence-bar');
+            bar.style.width = '0%';
+
+            let barClass = 'confidence-bar ';
+            if (confidence >= 80) barClass += 'high';
+            else if (confidence >= 50) barClass += 'medium';
+            else barClass += 'low';
+            bar.className = barClass;
+
+            // Animate bar
+            setTimeout(() => { bar.style.width = confidence + '%'; }, 100);
+
+            // Percent label
+            document.getElementById('confidence-percent').textContent = confidence + '% confidence';
+
+            resultBox.style.display = 'block';
+        }
+
+        // Clear everything
+        function clearResult() {
+            fileInput.value = '';
+            fileName.textContent = '';
+            preview.style.display = 'none';
+            preview.src = '';
+            predictBtn.disabled = true;
+            resultBox.style.display = 'none';
+            resultBox.className = 'result-box';
+            aiMessage.style.display = 'none';
+
+            const bar = document.getElementById('confidence-bar');
+            bar.style.width = '0%';
+
+            document.getElementById('result-disease').textContent = '';
+            document.getElementById('result-confidence').textContent = '';
+            document.getElementById('result-icon').textContent = '';
+            document.getElementById('confidence-percent').textContent = '';
+        }
+    </script>
+</body>
+</html>
